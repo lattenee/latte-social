@@ -2,9 +2,9 @@
 services:
   postiz:
     environment:
-      MAIN_URL: "https://social.lattee.me"
-      FRONTEND_URL: "https://social.lattee.me"
-      NEXT_PUBLIC_BACKEND_URL: "https://social.lattee.me/api"
+      MAIN_URL: "https://social.lattene.com"
+      FRONTEND_URL: "https://social.lattene.com"
+      NEXT_PUBLIC_BACKEND_URL: "https://social.lattene.com/api"
       JWT_SECRET: "CHANGE_ME_GENERATE_48_CHARS"
       DATABASE_URL: "postgresql://postiz-user:CHANGE_ME@postiz-postgres:5432/postiz-db-local"
       REDIS_URL: "redis://postiz-redis:6379"
@@ -19,6 +19,17 @@ services:
       NX_ADD_PLUGINS: "false"
       FEE_AMOUNT: "0"
       API_LIMIT: "30"
+    # Gate startup on postgres/redis/temporal (see wait-for-deps.js) and make the
+    # healthcheck probe /api too, so a dead backend shows as unhealthy.
+    command: ["sh", "-c", "node /latte/wait-for-deps.js && nginx && pnpm run pm2"]
+    volumes:
+      - ./wait-for-deps.js:/latte/wait-for-deps.js:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "const h=require('http');const get=p=>new Promise((ok,no)=>{const r=h.get('http://localhost:5000'+p,s=>{s.resume();s.statusCode<500?ok():no()});r.on('error',no);r.setTimeout(4000,()=>r.destroy(new Error('timeout')))});Promise.all([get('/'),get('/api/')]).then(()=>process.exit(0),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
     deploy:
       resources:
         limits:
