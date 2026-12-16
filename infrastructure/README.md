@@ -23,13 +23,16 @@ Current deployment target: VPS `hgsg` (cloud.hgsg.vn, 103.221.222.52).
 
 ## Upgrading Postiz
 
-The VPS runs the upstream image `ghcr.io/gitroomhq/postiz-app`, pinned in `latte.override.yaml` (`image:`), not a build of this fork. To upgrade:
+The VPS runs this fork's image `ghcr.io/lattenee/latte-social:<full-sha>`, built by `.github/workflows/publish-container.yml` on every push to `master` (also tagged `:master`). It is pinned by full SHA in `latte.override.yaml` (`image:`). The last upstream-only image, `ghcr.io/gitroomhq/postiz-app:v2.26.4`, is still on the box as a fallback.
+
+To take a new upstream release:
 
 1. Read the release notes for every version in between (`gh release list -R gitroomhq/postiz-app`), especially "Upgrade notes" (schema, env vars, workflows).
-2. Back up: `docker exec postiz-postgres pg_dump -U postiz-user -d postiz-db-local | gzip > ~/latte/backups/postiz-db-pre-<ver>-<date>.sql.gz`
-3. `docker pull ghcr.io/gitroomhq/postiz-app:<ver>` and check the image CMD is still `nginx && pnpm run pm2` (the override `command` copies it).
-4. Bump `image:` in `latte.override.yaml`, then `up -d postiz`. The schema is pushed on start.
-5. Rollback: put the previous tag back in `image:` and restore the dump if the schema changed incompatibly.
+2. `git fetch upstream --tags && git merge v<ver>` on `master`; regenerate the lockfile with `pnpm install --lockfile-only` if it conflicts. Then `pnpm install && pnpm run build` and `npx jest --config jest.unit.config.js` must pass.
+3. Push `master` and wait for "Publish container image" to go green.
+4. On the VPS, back up: `docker exec postiz-postgres pg_dump -U postiz-user -d postiz-db-local | gzip > ~/latte/backups/postiz-db-pre-<ver>-<date>.sql.gz`
+5. `docker pull` the new SHA tag, check its CMD is still `nginx && pnpm run pm2` (the override `command` copies it), bump `image:` in `latte.override.yaml`, then `up -d postiz`. The schema is pushed on start.
+6. Rollback: put the previous tag back in `image:` and restore the dump if the schema changed incompatibly.
 
 ## Reboot resilience
 

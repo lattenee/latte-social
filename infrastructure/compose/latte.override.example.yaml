@@ -1,7 +1,7 @@
 # latte-social overrides: env + resource caps so we never starve hgsg production
 services:
   postiz:
-    image: ghcr.io/gitroomhq/postiz-app:v2.26.4
+    image: ghcr.io/lattenee/latte-social:add3590492cf44a48c6eeece5f365ad653a9541d
     environment:
       MAIN_URL: "https://social.lattene.com"
       FRONTEND_URL: "https://social.lattene.com"
