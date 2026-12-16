@@ -1,4 +1,11 @@
-import { IsIn, IsOptional, IsString, ValidateIf, IsUrl } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsOptional,
+  IsString,
+  ValidateIf,
+  IsUrl,
+} from 'class-validator';
 import { JSONSchema } from 'class-validator-jsonschema';
 
 // Maximum characters Facebook allows on a background ("text format") post.
@@ -120,4 +127,12 @@ export class FacebookDto {
     description: 'Title of the video, used only for video (non-story) posts',
   })
   title?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  @JSONSchema({
+    description:
+      'Labels the post or story as AI generated.',
+  })
+  made_with_ai?: boolean;
 }
