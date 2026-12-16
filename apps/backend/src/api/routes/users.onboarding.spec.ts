@@ -61,7 +61,7 @@ describe('UsersController.getSelf onboarding state', () => {
       undefined as any,
       undefined as any,
       undefined as any,
-      undefined as any,
+      { canSeeApiKey: jest.fn(async () => false) } as any,
       userService as any,
       undefined as any
     );
@@ -83,7 +83,7 @@ describe('UsersController.getSelf onboarding state', () => {
       undefined as any,
       undefined as any,
       undefined as any,
-      undefined as any,
+      { canSeeApiKey: jest.fn(async () => false) } as any,
       { getPersonal: jest.fn() } as any,
       undefined as any
     );
