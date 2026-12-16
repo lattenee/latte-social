@@ -4,6 +4,7 @@
 
 - [x] Product direction decided (closed-loop pipeline: keyword → gen → schedule → publish → feedback). See `docs/design/architecture.md`.
 - [x] Postiz stack deployed on VPS `hgsg` and live at **https://social.lattene.com** (moved from `social.lattee.me` on 2026-11-27). Admin = `lattene271@gmail.com`, Google sign-in (no password); `DISABLE_REGISTRATION=true`.
+- [x] Postiz upgraded v2.25.1 → v2.26.4 on 2026-12-16 (security fixes). Image now pinned in `latte.override.yaml`; procedure in `infrastructure/README.md#upgrading-postiz`.
 - [x] DNS + TLS: `social.lattene.com` → 103.221.222.52, Let's Encrypt cert, auto-renews via the box's `renew-cert.sh` cron.
 - [x] Resource caps applied so the stack can't starve the co-located ERP (see `infrastructure/README.md`).
 - [x] Repo config: GitHub issues tracker, 5 triage labels, AGENTS.md, GLOSSARY.md, ADR-0001/0002, mattpocock skills in `.devin/skills/`.

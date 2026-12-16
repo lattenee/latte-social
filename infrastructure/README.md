@@ -21,6 +21,16 @@ Current deployment target: VPS `hgsg` (cloud.hgsg.vn, 103.221.222.52).
 - Compose cmd: `docker compose -f docker-compose.yaml -f latte.override.yaml -p latte up -d`
 - Resource caps: postiz 3G/2cpu, postgres 1G, redis 512M, temporal 1G, ES 640M — keeps the shared box safe for the ERP workload.
 
+## Upgrading Postiz
+
+The VPS runs the upstream image `ghcr.io/gitroomhq/postiz-app`, pinned in `latte.override.yaml` (`image:`), not a build of this fork. To upgrade:
+
+1. Read the release notes for every version in between (`gh release list -R gitroomhq/postiz-app`), especially "Upgrade notes" (schema, env vars, workflows).
+2. Back up: `docker exec postiz-postgres pg_dump -U postiz-user -d postiz-db-local | gzip > ~/latte/backups/postiz-db-pre-<ver>-<date>.sql.gz`
+3. `docker pull ghcr.io/gitroomhq/postiz-app:<ver>` and check the image CMD is still `nginx && pnpm run pm2` (the override `command` copies it).
+4. Bump `image:` in `latte.override.yaml`, then `up -d postiz`. The schema is pushed on start.
+5. Rollback: put the previous tag back in `image:` and restore the dump if the schema changed incompatibly.
+
 ## Reboot resilience
 
 On boot dockerd starts every `restart: always` container at once and ignores `depends_on`. The postiz backend connects to Temporal once at startup and never retries, so after the 2026-12-06 and 2026-12-11 reboots it sat dead while pm2 said "online" and every `/api` call returned 502. Two layers prevent this:
